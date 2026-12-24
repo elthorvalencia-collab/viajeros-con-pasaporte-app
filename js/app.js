@@ -1,5 +1,5 @@
 "use strict";
-/* Viajeros con Pasaporte v1.4 — código original © 2026 Héctor Valencia.
+/* Viajeros con Pasaporte v1.5 — código original © 2026 Héctor Valencia.
    Rutas históricas generalizadas y con retraso protector. Sin ubicación en vivo,
    sin predicciones, sin llaves ni rastreo. Todo se calcula en el celular. */
 
@@ -1001,7 +1001,7 @@ function renderProfile(){
   if(guest)setActiveProfile(guest);else ensureGuest();
   renderProfile();renderCards();toast("Perfil cerrado. Quedaste como invitado.");};
  $("#downloadData").onclick=()=>{
-  const payload={app:"Viajeros con Pasaporte v1.4",exportado:new Date().toISOString(),
+  const payload={app:"Viajeros con Pasaporte v1.5",exportado:new Date().toISOString(),
    perfil:{nombre:p.name,tipo:p.type,avatar:p.avatar,correo:p.email||"",whatsapp:p.type==="whatsapp"?waMask(p.phone||p.waLast4):""},datos:d};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
@@ -1180,13 +1180,13 @@ const LEGAL={
   <p><strong>Formas de entrar:</strong> invitado con nombre y avatar; usuario personal con PIN; WhatsApp con nombre y número guardado solo en este celular (en pantalla solo se ven los últimos 4 dígitos, sin verificación por SMS); y, cuando estén registrados, Google o Facebook, de los que solo se guarda el perfil local (nombre, correo y foto si los compartes), sin guardar tokens. Puedes descargar o borrar tus datos en «Mi pasaporte».</p>
   <p><strong>Privacidad de los animales:</strong> rutas históricas generalizadas a ~0.1° y con retraso protector. Nunca ubicación en vivo, nidos o playas exactas, ni predicciones.</p>
   <p><strong>Terceros:</strong> solo si activas el mapa real se piden mosaicos a OpenStreetMap. Sin publicidad ni rastreadores.</p>
-  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.4</p></div>`,
+  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.5</p></div>`,
  terminos:`<h1 class="page-title">Términos de uso</h1><div class="panel">
   <p>Viajeros con Pasaporte es un proyecto original de <strong>Héctor Valencia</strong> (© 2026, todos los derechos reservados): nombre, diseño, código y textos propios.</p>
   <p>Los datos de rutas pertenecen a sus estudios científicos y se usan según su licencia (CC0, CC BY u otra indicada en cada pasaporte), con crédito y DOI. Los apodos de los viajeros son de la app; la clave real es del estudio.</p>
   <p>Las formas de entrar crean perfiles locales en tu celular, sin servidor de la app y sin verificación por SMS del WhatsApp. Cuida tu PIN: si lo olvidas, ese perfil no se puede abrir.</p>
   <p>La app es educativa: las rutas son históricas y generalizadas; no sirven para localizar animales ni para navegación. Los precios de escuelas/patrocinadores son propuesta por confirmar, sin pagos dentro de la app.</p>
-  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.4</p></div>`,
+  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.5</p></div>`,
 };
 function renderLegal(kind){$("#legalBody").innerHTML=LEGAL[kind]||LEGAL.privacidad;}
 function renderSettings(){

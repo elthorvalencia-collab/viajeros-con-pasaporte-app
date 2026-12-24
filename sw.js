@@ -1,5 +1,5 @@
-/* Viajeros con Pasaporte v1.4 — service worker offline básico © 2026 Héctor Valencia */
-const VERSION = "v1.4";
+/* Viajeros con Pasaporte v1.5 — service worker offline básico © 2026 Héctor Valencia */
+const VERSION = "v1.5";
 const CACHE = "viajeros-con-pasaporte-" + VERSION;
 const SHELL = [
   ".", "index.html", "descarga.html", "css/styles.css", "js/hv-intro.js", "js/auth-config.js", "js/app.js", "js/v13.js", "data/travelers-data.js", "data/travelers.json", "manifest.webmanifest",

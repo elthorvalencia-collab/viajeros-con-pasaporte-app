@@ -106,7 +106,7 @@ function passportPNG(){
  toast("🖼️ Tu tarjeta de pasaporte se descargó. ¡Compártela!");}
 function backupCode(){
  const p=state.profile,d=state.profileData;
- const payload={app:"viajeros-con-pasaporte",version:"1.4",exportado:new Date().toISOString(),
+ const payload={app:"viajeros-con-pasaporte",version:"1.5",exportado:new Date().toISOString(),
   perfil:{nombre:p.name,tipo:p.type==="account"?"guest":p.type,avatar:p.avatar},datos:d};
  return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));}
 function importBackup(code){
