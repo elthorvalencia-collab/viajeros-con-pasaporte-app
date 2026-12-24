@@ -1,14 +1,15 @@
 # Autoría — Viajeros con Pasaporte
 
 - **Autor y dueño:** Héctor Valencia (Tampico, Tamaulipas, México).
-- **Obra:** «Viajeros con Pasaporte», aplicación web progresiva (PWA) v1.3.
+- **Obra:** «Viajeros con Pasaporte», aplicación web progresiva (PWA) v1.4.
 - **Fecha de esta versión:** 24 de diciembre de 2026.
 - **Aviso:** © 2026 Héctor Valencia. Todos los derechos reservados (ver `LICENSE`).
 
 ## Qué es original de la obra
 Nombre, concepto de pasaporte por viajero, diseño, código, textos, mapa de
 respaldo dibujado, sellos, reto diario, código familiar, modo escuela, hoja
-imprimible, sello de confianza, viaje en el tiempo sincronizado, «¿Quién pasó
+imprimible, sello de confianza, intro oficial Héctor Valencia v22.3
+(`js/hv-intro.js`, © 2026 Héctor Valencia), viaje en el tiempo sincronizado, «¿Quién pasó
 cerca de Tampico?», carrera justa km/día e ilustraciones realistas de especies
 (arte original creado para la app; no son fotos de terceros ni representan al
 individuo rastreado, y así se etiquetan: «ilustración de la especie»).

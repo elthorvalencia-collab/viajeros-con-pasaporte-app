@@ -1,4 +1,4 @@
-# «Viajeros con Pasaporte» v1.3 — Ficha para Google Play Store
+# «Viajeros con Pasaporte» v1.4 — Ficha para Google Play Store
 
 > **Estado honesto:** la app **todavía no está publicada en Google Play**.
 > Este documento deja la ficha lista para cuando Héctor Valencia decida

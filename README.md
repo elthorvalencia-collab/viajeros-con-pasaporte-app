@@ -1,4 +1,4 @@
-# Viajeros con Pasaporte v1.3
+# Viajeros con Pasaporte v1.4
 
 PWA original de **Héctor Valencia** (© 2026) para seguir rutas históricas
 reales de ballenas, aves, tortugas y tiburones de estudios científicos
@@ -13,6 +13,8 @@ Servir la carpeta con cualquier servidor estático (o GitHub Pages) y abrir
 Si la carga falla, muestra error honesto con reintento.
 
 ## Funciones
+**v1.4:** intro oficial Héctor Valencia v22.3 (`js/hv-intro.js`, © 2026 Héctor Valencia) al abrir: un solo ovni, música «Brisa del Golfo» que suena al primer toque, sin saludo, final suave, orientación automática vertical/horizontal, botón Saltar y sin bloquear la app (9.8 s; más corto al reabrir en la misma sesión).
+
 **v1.3:** 28 viajeros reales de 17 fuentes abiertas (CC0/CC BY con crédito y DOI), mapa vivo honesto (temporadas por mes, «esta semana hace años», clima público de Tampico con Open-Meteo y respaldo sin internet, avisos de favoritos), juego familiar (niveles de explorador, álbum por especie, misiones semanales, sellos especiales, tarjeta PNG de mi pasaporte, ranking local declarado), modo aula con código de clase, «patrocina una ficha, no un animal» con precios propuesta accesibles por confirmar, y respaldo/importar pasaporte con código para pasar a otro celular (sincronización automática en preparación, sin fingir servidor). Kit Play Store e INDAUTOR/IMPI en `kit-lanzamiento/` sin publicar ni pagar.
 
 Portada con ilustraciones realistas originales por especie (etiquetadas
@@ -36,11 +38,12 @@ gemela humano–animal, guardián de privacidad, viaje en el tiempo
 sincronizado, «¿Quién pasó cerca de Tampico?» (50/100/300 km), accesibilidad
 (texto grande/alto contraste), es/en, escuelas y patrocinadores con precios
 propuesta por confirmar editables por el perfil dueño local, privacidad,
-términos y fuentes. PWA instalable con service worker offline v1.3 y aviso
+términos y fuentes. PWA instalable con service worker offline v1.4 y aviso
 de actualización.
 
 ## Estructura
-- `index.html`, `css/styles.css`, `js/app.js`, `js/auth-config.js` — la app
+- `index.html`, `css/styles.css`, `js/app.js`, `js/auth-config.js`,
+  `js/hv-intro.js` (intro oficial v22.3) — la app
   (sin librerías; auth-config solo trae IDs públicos, nunca secretos).
 - `img/` — ilustraciones WebP optimizadas por especie (400/720) y portada.
 - `icons/` — iconos 192/512/maskable/apple.
@@ -49,13 +52,13 @@ de actualización.
 - `data/travelers.json`, `FUENTES.md` — datos y fuentes (otro agente).
 - `LICENSE`, `AUTORIA.md` — derechos de Héctor Valencia.
 
-## Publicación v1.3
+## Publicación v1.4
 - App web / iPhone: https://elthorvalencia-collab.github.io/viajeros-con-pasaporte-app/
 - Descarga: https://elthorvalencia-collab.github.io/viajeros-con-pasaporte-app/descarga.html
-- APK Android v1.3: https://github.com/elthorvalencia-collab/viajeros-con-pasaporte-app/releases/download/v1.3/viajeros-con-pasaporte.apk
+- APK Android v1.4: https://github.com/elthorvalencia-collab/viajeros-con-pasaporte-app/releases/download/v1.4/viajeros-con-pasaporte.apk
 - El workflow `.github/workflows/publicar.yml` restaura imágenes y el APK ya
   firmado desde `assets.b64.json`/`apk.b64` (la subida por conector solo
-  acepta texto), despliega GitHub Pages y publica la Release v1.3.
+  acepta texto), despliega GitHub Pages y publica la Release v1.4.
 - `scripts/build-apk.sh` recompila el APK localmente con aapt2/javac/d8 y la
   llave fija privada de Héctor (fuera del repo, rutas por variables KEYSTORE
   y KEY_PASS_FILE).
