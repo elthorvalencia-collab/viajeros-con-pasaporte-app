@@ -1,4 +1,4 @@
-# Viajeros con Pasaporte v1.1 — Fuentes, licencias y método
+# Viajeros con Pasaporte v1.2 — Fuentes, licencias y método
 
 Generado el 2026-12-24 para Héctor Valencia. Archivo de datos:
 `data/travelers.json` (14 viajeros reales, 9 fuentes).

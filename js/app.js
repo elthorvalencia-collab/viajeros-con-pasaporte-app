@@ -1,5 +1,5 @@
 "use strict";
-/* Viajeros con Pasaporte v1.1 — código original © 2026 Héctor Valencia.
+/* Viajeros con Pasaporte v1.2 — código original © 2026 Héctor Valencia.
    Rutas históricas generalizadas y con retraso protector. Sin ubicación en vivo,
    sin predicciones, sin llaves ni rastreo. Todo se calcula en el celular. */
 
@@ -59,7 +59,10 @@ async function hashPin(pin,salt){
 function newSalt(){const a=new Uint8Array(16);crypto.getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,"0")).join("");}
 function setActiveProfile(p){state.profile=p;state.profileData=p?loadProfileData(p.id):blankData();
  if(p)localStorage.setItem(LS_SESSION,p.id);else localStorage.removeItem(LS_SESSION);
- $("#profileAvatar").textContent=p?p.avatar:"🧭";$("#profileName").textContent=p?p.name:"Invitado";}
+ const av=$("#profileAvatar");
+ if(p&&p.photo){av.innerHTML=`<img class="profile-photo" src="${esc(p.photo)}" alt="">`;}else av.textContent=p?p.avatar:"🧭";
+ $("#profileName").textContent=p?p.name:"Invitado";
+ if(typeof renderHomeEntry==="function")renderHomeEntry();}
 function ensureGuest(){
  let profiles=getProfiles();const sid=localStorage.getItem(LS_SESSION);
  let active=profiles.find(p=>p.id===sid);
@@ -67,6 +70,109 @@ function ensureGuest(){
  if(!active){active={id:"guest-"+Date.now().toString(36),name:"Invitado",type:"guest",avatar:"🧭",created:new Date().toISOString()};
   profiles.push(active);saveJSON(LS_PROFILES,profiles);}
  setActiveProfile(active);
+}
+
+/* ---------- Entrada v1.2: invitado / PIN / WhatsApp / Google / Facebook (perfiles locales) ---------- */
+const AUTH=(typeof window!=="undefined"&&window.VCP_AUTH)||{};
+const WEB_APP_URL="https://elthorvalencia-collab.github.io/viajeros-con-pasaporte-app/";
+const waMask=phone=>"•••"+String(phone||"").slice(-4);
+function profileTypeLabel(x){
+ if(x.type==="whatsapp")return "💬 WhatsApp "+waMask(x.phone||x.waLast4);
+ if(x.type==="google")return "🌐 Cuenta de Google";
+ if(x.type==="facebook")return "📘 Cuenta de Facebook";
+ if(x.type==="account")return "🔐 Cuenta local con PIN";
+ return "🧭 Invitado";
+}
+function profileAvatarHTML(x){
+ return x.photo?`<img class="profile-photo" src="${esc(x.photo)}" alt="">`:`<span class="avatar">${esc(x.avatar||"🧭")}</span>`;
+}
+function upsertProfile(prof){
+ const profiles=getProfiles();const i=profiles.findIndex(x=>x.id===prof.id);
+ if(i>=0)profiles[i]=Object.assign({},profiles[i],prof);else profiles.push(prof);
+ saveJSON(LS_PROFILES,profiles);
+ const active=profiles.find(x=>x.id===prof.id);
+ setActiveProfile(active);renderProfile();renderCards();
+ return active;
+}
+function renderHomeEntry(){
+ const el=$("#homeEntry");if(!el)return;const p=state.profile;
+ const isAutoGuest=p&&p.type==="guest"&&/^Invitado( \d+)?$/.test(p.name);
+ el.innerHTML=`<div class="entry-card">
+  <h2>${p?profileAvatarHTML(p)+" Hola, "+esc(p.name):"👋 Entra a tu pasaporte"}</h2>
+  <p class="muted" style="margin:.2rem 0 .7rem">${isAutoGuest
+   ?"Estás explorando como invitado, sin registro. Entra con tu nombre para guardar tus sellos, favoritos y puntos en tu propio perfil."
+   :"Tu perfil guarda tus sellos, favoritos y puntos en este celular, separado de los demás."}</p>
+  <p class="muted small" style="margin:.2rem 0 .8rem">🧭 Invitado · 🔐 Usuario con PIN · 💬 WhatsApp · 🌐 Google${AUTH.googleClientId?"":" (en registro)"} · 📘 Facebook${AUTH.facebookAppId?"":" (en registro)"}</p>
+  <button class="btn btn-gold btn-big" data-go="profile">🎒 Entrar / cambiar de perfil</button>
+ </div>`;
+}
+const inWebView=()=>location.protocol==="file:"||/;\s*wv\)/.test(navigator.userAgent||"");
+function loadScriptOnce(src,id){
+ return new Promise((resolve,reject)=>{
+  if(document.getElementById(id)){resolve();return;}
+  const sc=document.createElement("script");sc.id=id;sc.src=src;sc.async=true;sc.defer=true;
+  sc.onload=resolve;sc.onerror=()=>reject(new Error("No se pudo cargar el acceso. Revisa tu conexión."));
+  document.head.appendChild(sc);});
+}
+function decodeJwtPayload(credential){
+ const part=String(credential||"").split(".")[1]||"";
+ const b64=part.replace(/-/g,"+").replace(/_/g,"/");
+ const json=decodeURIComponent(atob(b64).split("").map(c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")).join(""));
+ return JSON.parse(json);
+}
+async function enterWithGoogle(){
+ if(!AUTH.googleClientId){toast("🌐 Google en registro: todavía estamos registrando la app a nombre de Héctor. Usa invitado, PIN o WhatsApp.");return;}
+ if(inWebView()){
+  const box=$("#googleBox");
+  if(box)box.innerHTML=`<p class="muted small">Google no permite entrar dentro del APK. Abre la versión web segura en tu navegador para entrar con Google, o usa tu cuenta personal / WhatsApp aquí.</p>
+   <a class="btn btn-outline" href="${WEB_APP_URL}" target="_blank" rel="noopener">🌐 Abrir versión web segura</a>`;
+  toast("🌐 En el APK, Google va por la versión web segura.");
+  return;
+ }
+ try{
+  await loadScriptOnce("https://accounts.google.com/gsi/client","google-gsi");
+  google.accounts.id.initialize({client_id:AUTH.googleClientId,callback:async resp=>{
+   try{
+    const info=decodeJwtPayload(resp.credential);
+    if(!info.sub)throw new Error("Google no compartió tu identificador.");
+    const id="google-"+(await hashPin(String(info.sub),"vcp-google")).slice(0,24);
+    upsertProfile({id,name:info.name||"Viajero Google",type:"google",avatar:"🌐",
+     email:info.email||"",photo:info.picture||"",created:new Date().toISOString()});
+    toast("🎉 ¡Bienvenido, "+(info.name||"viajero")+"! Perfil de Google guardado solo en este celular.");
+   }catch(err){toast(err.message);}
+  }});
+  const box=$("#googleBox");
+  if(box){box.innerHTML="";google.accounts.id.renderButton(box,{theme:"outline",size:"large",text:"continue_with",locale:"es",width:280});}
+  google.accounts.id.prompt(n=>{
+   if(n.isNotDisplayed&&n.isNotDisplayed()||n.isSkippedMoment&&n.isSkippedMoment())
+    toast("🌐 Toca el botón de Google para elegir tu cuenta.");
+  });
+ }catch(err){toast(err.message);}
+}
+async function enterWithFacebook(){
+ if(!AUTH.facebookAppId){toast("📘 Facebook en registro: todavía estamos registrando la app a nombre de Héctor. Usa invitado, PIN o WhatsApp.");return;}
+ if(inWebView()){
+  const box=$("#facebookBox");
+  if(box)box.innerHTML=`<p class="muted small">Facebook puede no permitir entrar dentro del APK. Abre la versión web segura en tu navegador, o usa tu cuenta personal / WhatsApp aquí.</p>
+   <a class="btn btn-outline" href="${WEB_APP_URL}" target="_blank" rel="noopener">🌐 Abrir versión web segura</a>`;
+  toast("📘 En el APK, Facebook va por la versión web segura.");
+  return;
+ }
+ try{
+  await loadScriptOnce("https://connect.facebook.net/es_LA/sdk.js","facebook-jssdk");
+  FB.init({appId:AUTH.facebookAppId,cookie:false,xfbml:false,version:"v21.0"});
+  FB.login(resp=>{
+   if(!resp.authResponse){toast("📘 No se completó la entrada con Facebook.");return;}
+   FB.api("/me",{fields:"id,name,email,picture.type(large)"},async datos=>{
+    if(!datos||datos.error||!datos.id){toast("📘 Facebook no compartió tu perfil.");return;}
+    const id="facebook-"+(await hashPin(String(datos.id),"vcp-facebook")).slice(0,24);
+    upsertProfile({id,name:datos.name||"Viajero Facebook",type:"facebook",avatar:"📘",
+     email:datos.email||"",photo:(datos.picture&&datos.picture.data&&datos.picture.data.url)||"",
+     created:new Date().toISOString()});
+    toast("🎉 ¡Bienvenido, "+(datos.name||"viajero")+"! Perfil de Facebook guardado solo en este celular.");
+   });
+  },{scope:"public_profile,email"});
+ }catch(err){toast(err.message);}
 }
 const settings=()=>Object.assign({largeText:false,highContrast:false,school:false},loadJSON(LS_SETTINGS,{}));
 function applySettings(){const s=settings();document.documentElement.classList.toggle("large-text",!!s.largeText);
@@ -245,6 +351,7 @@ function renderHome(){
   <div><b>${fmtKm(totalKm)}</b>${state.lang==="en"?"of real routes":"de rutas reales"}</div>
   <div><b>${species}</b>${state.lang==="en"?"species":"especies"}</div>
   <div><b>${(state.data.sources||[]).length}</b>${state.lang==="en"?"open studies":"estudios abiertos"}</div>`;
+ renderHomeEntry();
  const tr=travelerOfDay();
  $("#travelerDay").innerHTML=`<div class="day-card"><div class="day-media">${speciesImgHTML(tr,"day-img")}<span class="img-label">Ilustración de la especie</span></div>
   <div style="flex:1;min-width:200px"><p class="eyebrow">⭐ Viajero del día · ${fmtDate(todayKey())}</p>
@@ -779,10 +886,10 @@ function renderProfile(){
  const profiles=getProfiles();const p=state.profile;const d=state.profileData;
  const favs=d.favorites.map(byId).filter(Boolean);
  $("#profileBody").innerHTML=`
- <div class="panel"><div class="row gap"><span style="font-size:2.6rem">${esc(p.avatar)}</span>
+ <div class="panel"><div class="row gap"><span style="font-size:2.6rem">${profileAvatarHTML(p)}</span>
   <div><h2 style="margin:0">${esc(p.name)}</h2>
-  <p class="muted" style="margin:.2rem 0">${p.type==="guest"?"Perfil invitado (sin PIN)":"Cuenta local con PIN"}${p.isOwner?" · 👑 perfil dueño (local)":""} · ⭐ ${d.points} puntos · 🔥 racha ${d.streak||0}</p></div></div>
-  <p class="muted small">Todo se guarda solo en este celular, separado por perfil. El PIN nunca se guarda escrito: solo su huella con sal (SHA-256).</p>
+  <p class="muted" style="margin:.2rem 0">${profileTypeLabel(p)}${p.email?" · "+esc(p.email):""}${p.isOwner?" · 👑 perfil dueño (local)":""} · ⭐ ${d.points} puntos · 🔥 racha ${d.streak||0}</p></div></div>
+  <p class="muted small">Todo se guarda solo en este celular, separado por perfil. El PIN nunca se guarda escrito: solo su huella con sal (SHA-256). Tu WhatsApp solo se muestra con los últimos 4 dígitos.</p>
   <div class="row wrap gap">
    <button class="btn btn-outline btn-sm" id="downloadData">⬇ Descargar mis datos</button>
    <button class="btn btn-danger btn-sm" id="deleteData">🗑 Borrar mis datos</button>
@@ -798,31 +905,68 @@ function renderProfile(){
   ${favs.length?`<div class="cards">${favs.map(cardHTML).join("")}</div>`:`<p class="muted">Todavía no tienes favoritos. Toca la estrella ☆ en cualquier viajero.</p>`}</div>
  <div class="panel"><h2>👥 Cambiar de perfil</h2>
   <div class="profile-list">${profiles.map(x=>`<button class="profile-item ${x.id===p.id?"active":""}" data-switch="${esc(x.id)}">
-   <span class="avatar">${esc(x.avatar)}</span><span>${esc(x.name)}<br><small class="muted">${x.type==="guest"?"Invitado":"Cuenta con PIN"}${x.isOwner?" · dueño local":""}${x.id===p.id?" · activo":""}</small></span></button>`).join("")}</div>
+   ${profileAvatarHTML(x)}<span>${esc(x.name)}<br><small class="muted">${profileTypeLabel(x)}${x.isOwner?" · dueño local":""}${x.id===p.id?" · activo":""}</small></span></button>`).join("")}</div>
   <div id="switchBox"></div></div>
- <div class="panel"><h2>➕ Crear perfil nuevo</h2>
-  <div class="row wrap gap">
-   <button class="btn btn-sea" id="newGuest">🧭 Entrar como invitado nuevo</button>
-  </div>
-  <form id="accountForm">
-   <label class="field">Nombre<input type="text" id="accName" maxlength="30" required placeholder="Ej. Familia Valencia"></label>
-   <label class="field">PIN de 4 a 8 números<input type="password" id="accPin" inputmode="numeric" pattern="[0-9]{4,8}" required placeholder="••••"></label>
-   <label class="field">Repite el PIN<input type="password" id="accPin2" inputmode="numeric" pattern="[0-9]{4,8}" required placeholder="••••"></label>
-   <p class="muted small">Elige tu avatar:</p>
-   <div class="avatar-pick" id="avatarPick">${AVATARS.map((a,i)=>`<button type="button" data-avatar="${a}" class="${i===1?"active":""}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
-   <label class="field" style="font-weight:600"><input type="checkbox" id="accOwner" style="width:auto;min-height:auto"> 👑 Soy el dueño (perfil local: podrá editar precios propuesta en este celular)</label>
-   <button class="btn btn-gold btn-big" type="submit">Crear cuenta local</button>
-   <p class="muted small">Cuenta 100% local: no se envía a ningún servidor. Si olvidas el PIN, ese perfil no se puede abrir (así de privado es).</p>
-  </form></div>`;
- let chosenAvatar="🐋";
- $$("#avatarPick button").forEach(b=>b.onclick=()=>{chosenAvatar=b.dataset.avatar;
-  $$("#avatarPick button").forEach(x=>x.classList.toggle("active",x===b));});
- $("#newGuest").onclick=()=>{
-  const profiles2=getProfiles();
-  const g={id:"guest-"+Date.now().toString(36),name:"Invitado "+(profiles2.filter(x=>x.type==="guest").length+1),
-   type:"guest",avatar:"🧭",created:new Date().toISOString()};
-  profiles2.push(g);saveJSON(LS_PROFILES,profiles2);setActiveProfile(g);renderProfile();renderCards();
-  toast("🧭 Perfil invitado nuevo listo");};
+ <div class="panel" id="entryPanel"><h2>🚪 Entrar a tu pasaporte</h2>
+  <p class="muted">Elige cómo entrar. Cada perfil guarda sus sellos, favoritos y puntos por separado, solo en este celular. Explorar nunca se bloquea: como invitado entras sin registro.</p>
+  <div class="auth-grid">
+   <div class="auth-option"><h3>🧭 Invitado</h3>
+    <p class="muted small">Tu nombre y tu avatar, sin PIN y sin correo.</p>
+    <form id="guestForm">
+     <label class="field">Tu nombre<input type="text" id="guestName" maxlength="30" required placeholder="Ej. Aaron"></label>
+     <p class="muted small">Elige tu avatar:</p>
+     <div class="avatar-pick" id="guestAvatarPick">${AVATARS.map((a,i)=>`<button type="button" data-avatar="${a}" class="${i===0?"active":""}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
+     <button class="btn btn-sea btn-big" type="submit" style="margin-top:.7rem">Entrar como invitado</button>
+    </form></div>
+   <div class="auth-option"><h3>🔐 Usuario personal</h3>
+    <p class="muted small">Nombre + PIN cifrado. Solo tú abres tu perfil en este celular.</p>
+    <form id="accountForm">
+     <label class="field">Nombre<input type="text" id="accName" maxlength="30" required placeholder="Ej. Familia Valencia"></label>
+     <label class="field">PIN de 4 a 8 números<input type="password" id="accPin" inputmode="numeric" pattern="[0-9]{4,8}" required placeholder="••••"></label>
+     <label class="field">Repite el PIN<input type="password" id="accPin2" inputmode="numeric" pattern="[0-9]{4,8}" required placeholder="••••"></label>
+     <p class="muted small">Elige tu avatar:</p>
+     <div class="avatar-pick" id="avatarPick">${AVATARS.map((a,i)=>`<button type="button" data-avatar="${a}" class="${i===1?"active":""}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div>
+     <label class="field" style="font-weight:600"><input type="checkbox" id="accOwner" style="width:auto;min-height:auto"> 👑 Soy el dueño (perfil local: podrá editar precios propuesta en este celular)</label>
+     <button class="btn btn-gold btn-big" type="submit">Crear usuario personal</button>
+     <p class="muted small">Cuenta 100% local: no se envía a ningún servidor. Si olvidas el PIN, ese perfil no se puede abrir (así de privado es).</p>
+    </form></div>
+   <div class="auth-option"><h3>💬 Entrar con mi WhatsApp</h3>
+    <p class="muted small">Tu nombre y tu número quedan guardados solo en este celular. En pantalla solo se ven los últimos 4 dígitos. No enviamos código SMS: es tu perfil local, no una verificación.</p>
+    <form id="whatsappForm">
+     <label class="field">Tu nombre<input type="text" id="waName" maxlength="30" required placeholder="Ej. Sandra"></label>
+     <label class="field">Número de WhatsApp<input type="tel" id="waPhone" inputmode="tel" autocomplete="tel" required placeholder="Ej. 833 000 0000"></label>
+     <button class="btn btn-whatsapp btn-big" type="submit">Entrar con mi WhatsApp</button>
+    </form></div>
+   <div class="auth-option"><h3>🌐 Google</h3>
+    <p class="muted small">${AUTH.googleClientId?"Entra con tu cuenta de Google. Solo guardamos tu perfil local en este celular, sin tokens.":"Estamos registrando la app con Google a nombre de Héctor Valencia. En cuanto quede, este botón se enciende."}</p>
+    <button class="btn btn-google btn-big" id="googleBtn" type="button">${AUTH.googleClientId?"Entrar con Google":"🌐 Google en registro"}</button>
+    <div id="googleBox" style="margin-top:.6rem"></div></div>
+   <div class="auth-option"><h3>📘 Facebook</h3>
+    <p class="muted small">${AUTH.facebookAppId?"Entra con tu cuenta de Facebook. Solo guardamos tu perfil local en este celular, sin tokens.":"Estamos registrando la app con Facebook a nombre de Héctor Valencia. En cuanto quede, este botón se enciende."}</p>
+    <button class="btn btn-facebook btn-big" id="facebookBtn" type="button">${AUTH.facebookAppId?"Entrar con Facebook":"📘 Facebook en registro"}</button>
+    <div id="facebookBox" style="margin-top:.6rem"></div></div>
+  </div></div>`;
+ let chosenAvatar="🐋",guestAvatar="🧭";
+ const bindPick=(sel,set)=>$$(sel+" button").forEach(b=>b.onclick=()=>{set(b.dataset.avatar);
+  $$(sel+" button").forEach(x=>x.classList.toggle("active",x===b));});
+ bindPick("#avatarPick",a=>chosenAvatar=a);
+ bindPick("#guestAvatarPick",a=>guestAvatar=a);
+ $("#guestForm").onsubmit=e=>{e.preventDefault();
+  const name=$("#guestName").value.trim();if(!name)return;
+  const existing=getProfiles().find(x=>x.type==="guest"&&x.name.toLowerCase()===name.toLowerCase());
+  if(existing){existing.avatar=guestAvatar;upsertProfile(existing);}
+  else upsertProfile({id:"guest-"+Date.now().toString(36),name,type:"guest",avatar:guestAvatar,created:new Date().toISOString()});
+  toast("🧭 ¡Hola, "+name+"! Entraste como invitado.");};
+ $("#whatsappForm").onsubmit=e=>{e.preventDefault();
+  const name=$("#waName").value.trim();
+  const phone=$("#waPhone").value.replace(/\D/g,"");
+  if(phone.length<10||phone.length>15){toast("Revisa tu número de WhatsApp: deben ser de 10 a 15 dígitos.");return;}
+  const existing=getProfiles().find(x=>x.type==="whatsapp"&&x.phone===phone);
+  if(existing)upsertProfile(Object.assign({},existing,{name}));
+  else upsertProfile({id:"wa-"+Date.now().toString(36),name,type:"whatsapp",avatar:"💬",phone,waLast4:phone.slice(-4),created:new Date().toISOString()});
+  toast("💬 ¡Hola, "+name+"! Tu WhatsApp quedó guardado solo en este celular ("+waMask(phone)+").");};
+ $("#googleBtn").onclick=enterWithGoogle;
+ $("#facebookBtn").onclick=enterWithFacebook;
  $("#accountForm").onsubmit=async e=>{e.preventDefault();
   const name=$("#accName").value.trim(),pin=$("#accPin").value,pin2=$("#accPin2").value;
   if(pin!==pin2){toast("Los PIN no coinciden. Revísalos.");return;}
@@ -831,13 +975,13 @@ function renderProfile(){
     salt,hash,isOwner:$("#accOwner").checked,created:new Date().toISOString()};
    const profiles2=getProfiles();profiles2.push(acc);saveJSON(LS_PROFILES,profiles2);
    setActiveProfile(acc);renderProfile();renderCards();beep(880);
-   toast("🎉 Cuenta local creada. ¡Bienvenido, "+name+"!");
+   toast("🎉 Usuario personal creado. ¡Bienvenido, "+name+"!");
   }catch(err){toast(err.message);}};
  $$("[data-switch]").forEach(btn=>btn.onclick=()=>{
   const target=getProfiles().find(x=>x.id===btn.dataset.switch);if(!target||target.id===state.profile.id)return;
-  if(target.type==="guest"){setActiveProfile(target);renderProfile();renderCards();toast("Perfil cambiado: "+target.name);return;}
+  if(target.type!=="account"){setActiveProfile(target);renderProfile();renderCards();toast("Perfil cambiado: "+target.name);return;}
   $("#switchBox").innerHTML=`<form id="pinForm" class="notice-card">
-   <strong>${esc(target.avatar)} ${esc(target.name)}</strong>
+   <strong>${profileAvatarHTML(target)} ${esc(target.name)}</strong>
    <label class="field">Escribe su PIN<input type="password" id="switchPin" inputmode="numeric" pattern="[0-9]{4,8}" required placeholder="••••"></label>
    <button class="btn btn-sea" type="submit">Entrar</button>
    <button class="btn btn-ghost" type="button" id="pinCancel">Cancelar</button></form>`;
@@ -852,12 +996,12 @@ function renderProfile(){
   if(guest)setActiveProfile(guest);else ensureGuest();
   renderProfile();renderCards();toast("Perfil cerrado. Quedaste como invitado.");};
  $("#downloadData").onclick=()=>{
-  const payload={app:"Viajeros con Pasaporte v1.1",exportado:new Date().toISOString(),
-   perfil:{nombre:p.name,tipo:p.type,avatar:p.avatar},datos:d};
+  const payload={app:"Viajeros con Pasaporte v1.2",exportado:new Date().toISOString(),
+   perfil:{nombre:p.name,tipo:p.type,avatar:p.avatar,correo:p.email||"",whatsapp:p.type==="whatsapp"?waMask(p.phone||p.waLast4):""},datos:d};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="mis-datos-viajeros.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast("⬇ Tus datos se descargaron (sin PIN, nunca sale).");};
+  toast("⬇ Tus datos se descargaron (sin PIN ni número completo, nunca salen).");};
  $("#deleteData").onclick=()=>{
   if(!confirm("¿Borrar los datos de ESTE perfil en este celular? (favoritos, sellos, puntos y reto)"))return;
   localStorage.removeItem(profileDataKey(p.id));state.profileData=blankData();
@@ -1027,15 +1171,17 @@ function renderSources(){
 }
 const LEGAL={
  privacidad:`<h1 class="page-title">Privacidad</h1><div class="panel">
-  <p><strong>Tu privacidad:</strong> los perfiles, favoritos, sellos, puntos y retos se guardan solo en tu celular (localStorage). No hay cuentas en servidor, no pedimos correo ni ubicación, y el PIN se guarda solo como huella con sal (SHA-256), nunca escrito. Puedes descargar o borrar tus datos en «Mi pasaporte».</p>
+  <p><strong>Tu privacidad:</strong> los perfiles, favoritos, sellos, puntos y retos se guardan solo en tu celular (localStorage), separados por perfil. No hay cuentas en servidor ni pedimos tu ubicación. El PIN se guarda solo como huella con sal (SHA-256), nunca escrito.</p>
+  <p><strong>Formas de entrar:</strong> invitado con nombre y avatar; usuario personal con PIN; WhatsApp con nombre y número guardado solo en este celular (en pantalla solo se ven los últimos 4 dígitos, sin verificación por SMS); y, cuando estén registrados, Google o Facebook, de los que solo se guarda el perfil local (nombre, correo y foto si los compartes), sin guardar tokens. Puedes descargar o borrar tus datos en «Mi pasaporte».</p>
   <p><strong>Privacidad de los animales:</strong> rutas históricas generalizadas a ~0.1° y con retraso protector. Nunca ubicación en vivo, nidos o playas exactas, ni predicciones.</p>
   <p><strong>Terceros:</strong> solo si activas el mapa real se piden mosaicos a OpenStreetMap. Sin publicidad ni rastreadores.</p>
-  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.1</p></div>`,
+  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.2</p></div>`,
  terminos:`<h1 class="page-title">Términos de uso</h1><div class="panel">
   <p>Viajeros con Pasaporte es un proyecto original de <strong>Héctor Valencia</strong> (© 2026, todos los derechos reservados): nombre, diseño, código y textos propios.</p>
   <p>Los datos de rutas pertenecen a sus estudios científicos y se usan según su licencia (CC0, CC BY u otra indicada en cada pasaporte), con crédito y DOI. Los apodos de los viajeros son de la app; la clave real es del estudio.</p>
+  <p>Las formas de entrar crean perfiles locales en tu celular, sin servidor de la app y sin verificación por SMS del WhatsApp. Cuida tu PIN: si lo olvidas, ese perfil no se puede abrir.</p>
   <p>La app es educativa: las rutas son históricas y generalizadas; no sirven para localizar animales ni para navegación. Los precios de escuelas/patrocinadores son propuesta por confirmar, sin pagos dentro de la app.</p>
-  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.1</p></div>`,
+  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.2</p></div>`,
 };
 function renderLegal(kind){$("#legalBody").innerHTML=LEGAL[kind]||LEGAL.privacidad;}
 function renderSettings(){
@@ -1048,7 +1194,7 @@ function renderSettings(){
   ${row("🎓 Modo escuela","Texto gigante para proyector.","setSchool",s.school)}
   ${row("🔔 Sonido suave","Tonos cortos al ganar sellos. Nunca suena solo.","setSound",sound)}
   ${row("🌐 Idioma / Language","Interfaz en español o inglés. Las historias quedan en español.","setLang",state.lang==="en")}
-  <p class="muted small">Ajustes guardados en este celular. Versión 1.1 · © 2026 Héctor Valencia.</p>
+  <p class="muted small">Ajustes guardados en este celular. Versión 1.2 · © 2026 Héctor Valencia.</p>
   <div class="row wrap gap"><button class="btn btn-outline btn-sm" data-legal="privacidad">Privacidad</button>
   <button class="btn btn-outline btn-sm" data-legal="terminos">Términos</button>
   <button class="btn btn-outline btn-sm" data-go="sources">Fuentes</button></div></div>`;

@@ -1,11 +1,11 @@
-# Kit para compartir — Viajeros con Pasaporte v1.1
+# Kit para compartir — Viajeros con Pasaporte v1.2
 
 © 2026 Héctor Valencia. Todos los derechos reservados.
 
 ## Enlaces
 - App web / iPhone: https://elthorvalencia-collab.github.io/viajeros-con-pasaporte-app/
 - Descarga Android e iPhone: https://elthorvalencia-collab.github.io/viajeros-con-pasaporte-app/descarga.html
-- APK Android v1.1: https://github.com/elthorvalencia-collab/viajeros-con-pasaporte-app/releases/download/v1.1/viajeros-con-pasaporte.apk
+- APK Android v1.2: https://github.com/elthorvalencia-collab/viajeros-con-pasaporte-app/releases/download/v1.2/viajeros-con-pasaporte.apk
 
 ## WhatsApp
 🐢🗺️ ¡Ya nació **Viajeros con Pasaporte**! Sigue rutas históricas reales de ballenas, aves, tortugas y tiburones ballena con pasaporte, sellos y modo escuela. Sin ubicación en vivo, para proteger a cada animal. Ábrela gratis aquí: https://elthorvalencia-collab.github.io/viajeros-con-pasaporte-app/

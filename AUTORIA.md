@@ -1,7 +1,7 @@
 # Autoría — Viajeros con Pasaporte
 
 - **Autor y dueño:** Héctor Valencia (Tampico, Tamaulipas, México).
-- **Obra:** «Viajeros con Pasaporte», aplicación web progresiva (PWA) v1.1.
+- **Obra:** «Viajeros con Pasaporte», aplicación web progresiva (PWA) v1.2.
 - **Fecha de esta versión:** 24 de diciembre de 2026.
 - **Aviso:** © 2026 Héctor Valencia. Todos los derechos reservados (ver `LICENSE`).
 
