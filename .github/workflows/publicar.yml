@@ -1,4 +1,4 @@
-name: Publicar Viajeros con Pasaporte v1.1
+name: Publicar Viajeros con Pasaporte v1.2
 
 on:
   push:
@@ -49,13 +49,13 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Publicar APK Android v1.1
+      - name: Publicar APK Android v1.2
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1
-          name: Viajeros con Pasaporte v1.1
+          tag_name: v1.2
+          name: Viajeros con Pasaporte v1.2
           body: |
-            Descarga para Android de Viajeros con Pasaporte v1.1.
+            Descarga para Android de Viajeros con Pasaporte v1.2.
             App original © 2026 Héctor Valencia. Todos los derechos reservados.
             Rutas históricas generalizadas con retraso protector; sin ubicación en vivo.
             SHA-256 del APK: ver archivo apk-sha256.txt adjunto.
