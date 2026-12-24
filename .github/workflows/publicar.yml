@@ -1,0 +1,64 @@
+name: Publicar Viajeros con Pasaporte v1.1
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar sitio y restaurar imágenes/APK firmados
+        run: |
+          mkdir -p _site
+          for item in index.html descarga.html privacidad.html terminos.html fuentes.html \
+                      manifest.webmanifest sw.js LICENSE AUTORIA.md README.md FUENTES.md \
+                      kit-para-compartir.md css js data; do
+            cp -r "$item" _site/
+          done
+          python3 scripts/decode-assets.py _site
+          sha256sum viajeros-con-pasaporte.apk | tee apk-sha256.txt
+          ls -lh viajeros-con-pasaporte.apk
+
+      - name: Activar GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Subir sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Desplegar sitio
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Publicar APK Android v1.1
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1
+          name: Viajeros con Pasaporte v1.1
+          body: |
+            Descarga para Android de Viajeros con Pasaporte v1.1.
+            App original © 2026 Héctor Valencia. Todos los derechos reservados.
+            Rutas históricas generalizadas con retraso protector; sin ubicación en vivo.
+            SHA-256 del APK: ver archivo apk-sha256.txt adjunto.
+          files: |
+            viajeros-con-pasaporte.apk
+            apk-sha256.txt
