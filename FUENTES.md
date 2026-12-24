@@ -162,3 +162,161 @@ esquema exacto pedido (meta/sources/travelers y campos por viajero),
 `ballena|ave|tortuga|tiburon`, máximo 90 puntos por viajero, latitudes entre
 -90 y 90, longitudes entre -180 y 180, coordenadas con máximo 1 decimal,
 fechas ISO en orden creciente y `start`/`end` iguales al primer/último punto.
+
+## Fuentes agregadas en v1.3
+
+# Viajeros con Pasaporte v1.3 — Fuentes nuevas verificadas
+**Investigación y descarga: 2026-12-24 · © 2026 Héctor Valencia (app, textos y apodos)**
+
+Resultado: **14 viajeros nuevos** en `new-travelers.json` (14 actuales + 14 = **28 total**),
+de **8 fuentes nuevas** + 4 estudios ya incluidos en la app. Todas las licencias se
+verificaron en la **fuente primaria descargada** (README del paquete Movebank o
+`eml.xml` del Darwin Core de CSIRO), no solo en la ficha. Solo CC0 1.0 y CC BY 4.0,
+uso comercial y derivados permitidos. No se metió tortuga lora, tiburón ballena del
+Golfo, pelícano pardo ni OCEARCH (permisos sin respuesta), aunque en Movebank apareció
+un paquete CC0 de pelícano pardo del Golfo (`10255/move.808`, Geary et al.): se
+descartó por la prohibición vigente.
+
+## Reglas aplicadas a todos
+- Rutas **históricas** (la más reciente termina en 2024-03), nunca en vivo.
+- Coordenadas generalizadas a **0.1°**; grulla trompetera a **0.25°** (sensible).
+- Máx **90 puntos** por individuo; fechas reales de los puntos conservados.
+- Clave real del animal + apodo de la app marcado como apodo en la historia.
+  Cuando el nombre viene en los datos (Alexios, GBR1, Juanita, Winehouse) se dice.
+- Sin nidos/colonias/playas exactas: generalización + ventanas de ruta que recortan
+  estancias largas en el sitio de cría/anidación cuando hacía falta.
+- Filtros de calidad: `visible`, sin outliers marcados, Argos LC 0–3 (fuera A/B/Z),
+  filtro de velocidad por especie contra picos imposibles, simplificación por
+  máxima desviación. Detalle y código: `process_new_travelers.py`.
+- Esquema idéntico a `data/travelers.json` v1.1 (`points: [lat, lon, fechaISO]`),
+  más dos campos extra por viajero: `imageSlug` (imagen sugerida) y `distanceKm`
+  (distancia aprox. sobre puntos generalizados). Las 4 fuentes reutilizadas van
+  repetidas idénticas en `sources` para deduplicar por `id` al fusionar.
+
+## Fuentes nuevas (8)
+
+### 1. Tiburón ballena, Mar de Coral — CC BY 4.0 ✅ prioridad 1 cumplida
+- Miller, I.B. et al. (2025). *Sightings and tracking of Whale Sharks (Rhincodon
+  typus) in the Coral Sea (2007-2024)*. CSIRO IPT (Darwin Core v1.3).
+  https://www.marine.csiro.au/ipt/resource?r=whale_shark_coral_sea
+- Artículo: DOI `10.1002/ece3.71552` (Ecol Evol 15:e71552). El dataset no trae DOI
+  propio en el EML; se cita el del artículo, como pide la ficha ("cite this work as").
+- **Licencia verificada en `eml.xml` descargado**: `<intellectualRights>` CC-BY 4.0 y
+  `<licensed><identifier>CC-BY-4.0</identifier>`. Comercial/derivados: sí, con crédito.
+- Crédito requerido: autores + CSIRO/Biopixel Oceans Foundation/James Cook University
+  + enlace + indicar cambios (generalización a 0.1°, máx 90 puntos, solo rastreo).
+- Cambios: de 2,391 registros se usaron **solo `MachineObservation`** (rastreo
+  satelital con `organismID`, 18 individuos); los 136 avistamientos humanos se
+  excluyeron. Entran 3: **Alexios** (178953, macho inmaduro, 2021-12→2022-05,
+  Gran Barrera→Mar de Coral, ~4,289 km), **GBR1** (172899, 2018-10→2019-03,
+  →norte del Mar de Coral, ~3,753 km) y **Juanita** (172900, 2023-11→2024-03,
+  Queensland→Mar de Coral, ~2,781 km).
+
+### 2. Grulla trompetera — CC0 1.0 (sensible, 0.25°)
+- Abrahms, B.; Teitelbaum, C.S.; Mueller, T.; Converse, S.J. (2022). DOI
+  `10.5441/001/1.t23vm852`. https://datarepository.movebank.org/handle/10255/move.1379
+- **README descargado**: "licensed by the Creative Commons Zero (CC0 1.0) license".
+- Entra **3_14** (hembra, nacida 2014, población oriental reintroducida — NO la de
+  Texas/Golfo; se aclara en la historia), 2015-04→2016-03, 34 puntos a 0.25°,
+  ~5,388 km. Archivos argos+gps combinados (1 fix/día según referencia).
+
+### 3. Ballena jorobada, Australia — CC0 1.0 (corrección al informe)
+- Andrews-Goff, V. et al. (2023). DOI `10.5441/001/1.294`.
+  https://datarepository.movebank.org/handle/10255/move.1660
+- El informe decía "tratar como CC BY"; el **README primario dice CC0 1.0** y la
+  ficha DSpace también (`dc.rights: CC0 1.0 Universal`). Se registra CC0 y se da
+  crédito científico igual. Comercial/derivados: sí.
+- Entra **98129** (adulta, sexo no registrado), 2010-10→2011-01, costa este de
+  Australia→océano Austral (~6,499 km). **Solo registros Argos originales**: se
+  excluyeron los 13,311 puntos `modelled=true` (interpolados) del paquete.
+
+### 4. Tortuga verde, Chagos — CC0 1.0
+- Hays, G.C.; Esteban, N.; Rattray, A. (2024). DOI `10.5441/001/1.313`.
+  https://datarepository.movebank.org/handle/10255/move.1688
+- README: CC0 1.0. Entra **52189** (hembra adulta), ventana 2018-09→2019-02:
+  zona de Chagos→cruce del Índico→costa de Mozambique (~5,187 km). Se recortó la
+  estancia de anidación (jul–ago 2018) y la playa va generalizada.
+
+### 5. Tortuga caguama, Mediterráneo — CC0 1.0
+- Hochscheid, S. (2020). DOI `10.5441/001/1.1f1h87r8`.
+  https://datarepository.movebank.org/handle/10255/move.1099
+- README: CC0 1.0. Entra **241** (macho juvenil grande, 70.5 cm), 2016-11→2017-04,
+  mar Tirreno→sur de Italia→rumbo a Grecia (~2,614 km, 83 puntos).
+
+### 6. Pelícano blanco migratorio — CC0 1.0
+- Efrat, R.; Hatzofe, O.; Nathan, R. (2019). DOI `10.5441/001/1.hs79pk45`.
+  https://datarepository.movebank.org/handle/10255/move.945
+- README: CC0 1.0. Entra **2584** (hembra adulta), ventana 2013-08→2013-12:
+  Sudán→Israel→regreso al sur (~8,703 km). Ojo: hay un hueco de datos
+  2013-08-12→2013-09-10 en el registro; la línea del mapa lo cruza en línea recta.
+  Es *Pelecanus onocrotalus*, distinto al pelícano pardo prohibido.
+
+### 7. Charrán piquigrueso (nueva Golfo/México) — CC0 1.0
+- Goodenough, K.S.; Patton, R.T. (2021). DOI `10.5441/001/1.d73t7vt8` (en README).
+  https://datarepository.movebank.org/handle/10255/move.1286
+- README: CC0 1.0. Entra **Winehouse** (tag 129752, macho adulto; nombre en los
+  datos), ventana 2013-06→2014-05: San Diego→golfo de California→invierno en la
+  costa de **Sinaloa, México**→regreso (~5,248 km). Colonia generalizada.
+
+### 8. Águila real (nueva México) — CC0 1.0
+- Smith, J.P. (2019). DOI `10.5441/001/1.95r77m9k` (en README).
+  https://datarepository.movebank.org/handle/10255/move.951
+- README: CC0 1.0. Entra **37307a** (hembra adulta), ventana 2003-10→2004-09:
+  invierno en la costa de **Jalisco/Nayarit**→primavera al norte→verano en Alaska
+  (~11,758 km). Solo archivo Argos (el GPS es de otros 2 individuos).
+
+## Individuos extra de estudios ya incluidos (4)
+Misma fuente/licencia CC0 ya verificada en la app; se re-descargó el paquete y se
+re-verificó el README en todos los casos.
+- **Águila pescadora EJ** (macho adulto, `aguila-pescadora-2019`, DOI
+  `10.5441/001/1.sv6335t3`): ventana 1999-08→2000-05, Oregón→oeste de México→
+  Centroamérica→regreso por México (~11,787 km). Esto además confirma CC0 en el
+  README primario, que el informe dejaba pendiente para esta fuente.
+- **Gaviota argéntea 2008-1** (macho adulto, `gaviota-argentia-2020`): 2008-06→
+  2009-04, Ártico canadiense→invierno entre Luisiana y **Texas**, cerca de
+  Tamaulipas (~14,699 km).
+- **Chotacabras 137257710** (macho adulto, `chotacabras-2023`): 2019-07→2020-04,
+  Wisconsin→**Nicaragua**→regreso por México; solo 14 puntos GPS reales tras
+  generalizar (~8,486 km), como el ya incluido de Oaxaca.
+- **Ballena azul 2008CR-Bmu-00846** (adulta, `ballena-azul-2019`): 2008-01→2008-07,
+  Domo de Costa Rica→Pacífico mexicano→Baja California (~9,701 km).
+
+## Lo que NO entró y por qué (honesto)
+- **Playero rojizo** (Pelton et al. 2022, DOI `10.5441/001/1.vd88t77s`, CC0 en
+  README): el paquete **no trae lat/lon** — es luz de geolocalizador cruda
+  (`gls:light-level`, 3 individuos, procesamiento FLightR no incluido). Sin ruta
+  derivada publicada no se puede hacer pasaporte sin inventar posiciones. Fuera.
+- **Zorzal/vireo cruza-Golfo** (Deppe et al., `10255/move.427`, CC0 en README,
+  buscado como fuente nueva del Golfo): solo 1 punto de salida por individuo
+  (radio-telemetría Alabama→Yucatán sin coordenadas de ruta). Fuera.
+- **Pelícano pardo del Golfo** (`10255/move.808`, CC0): prohibido por permisos sin
+  respuesta. No se descargó ni se usó.
+- **Cigüeña americana** (`10255/move.1320`, CC0 en ficha): paquete de 193 MB, no
+  se descargó; queda como candidata futura verificando README.
+- **Ibis blanco/garza tricolor de Alabama** (`10255/move.3573`, CC0 en ficha,
+  publicado 2026-01): datos muy recientes del norte del Golfo; se dejó fuera por
+  prudencia (retraso protector) y por no necesitarse para la meta.
+- Búsquedas Movebank "Gulf of Mexico / Mexico / Yucatan / Tamaulipas / Veracruz /
+  Laguna Madre / Mexican Caribbean" (2026-12-24): sin más fuentes CC0/CC BY con
+  rutas individuales útiles para México además de las de arriba; varias CC BY-NC
+  descartadas (p. ej. murciélago magueyero `move.3558`, fragata `move.680`).
+
+## Descargas y reproducibilidad
+- `download_movebank.py`: baja paquetes por handle vía DSpace API
+  (`/server/api/pid/find` + bundles/bitstreams) y guarda metadatos JSON.
+- `raw/` (~180 MB): paquetes tal cual se descargaron + README + metadatos +
+  `csiro-whale-shark.zip`/`csiro.html`. Se puede borrar tras integrar; los scripts
+  lo regeneran. Nota: dos descargas grandes llegaron truncadas la primera vez
+  (playero rojizo y águila pescadora); el individuo EJ y todo lo usado está en la
+  parte descargada y validada, pero si se re-descarga, verificar tamaño contra
+  `sizeBytes` del bitstream.
+- `process_new_travelers.py`: genera `new-travelers.json` desde `raw/` e imprime
+  conteos/rangos/distancias por viajero.
+
+## Validación (2026-12-24)
+JSON válido; 14 viajeros / 12 fuentes referenciadas (8 nuevas + 4 reutilizadas);
+sin IDs ni claves reales duplicadas contra los 14 actuales; fechas ordenadas;
+lat/lon en rango; generalización exacta 0.1° (0.25° grulla); ≤90 puntos;
+velocidades entre puntos conservados plausibles por especie; historias originales
+en español con apodo marcado y clave real.
+

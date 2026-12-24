@@ -232,3 +232,27 @@ body.high-contrast .trust-seal{background:#fff;border-color:#000}
 #profileAvatar .profile-photo{width:1.6rem;height:1.6rem}
 .profile-item .profile-photo{width:2.2rem;height:2.2rem}
 @media(max-width:420px){.entry-card,.auth-option{padding:.9rem}.btn-huge{font-size:1.15rem;padding:.9rem 1.4rem}}
+
+/* v1.3 mapa vivo / juego / aula / patrocina una ficha */
+.living-panel h3{margin:.9rem 0 .4rem}
+.season-bars{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;padding:.4rem 0}
+.season-col{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:34px;flex:1}
+.season-bar{width:100%;max-width:38px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#12a594,#0b4f6c)}
+.week-list{margin:.3rem 0;padding-left:1.1rem;line-height:1.55}
+.linklike{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.weather-box{background:rgba(127,224,212,.14);border:1px solid rgba(127,224,212,.4);border-radius:12px;padding:.7rem .9rem;margin-top:.8rem}
+.progress{height:12px;background:rgba(127,224,212,.18);border-radius:99px;overflow:hidden;flex:1;min-width:90px}
+.progress>div{height:100%;background:linear-gradient(90deg,#f2b33d,#12a594);border-radius:99px}
+.progress.big{height:18px}
+.species-progress{display:flex;align-items:center;gap:.6rem;margin:.35rem 0}
+.species-progress span{min-width:130px}
+.special-stamps{display:flex;flex-wrap:wrap;gap:.45rem}
+.special-stamp{border:1px solid rgba(242,179,61,.55);border-radius:99px;padding:.3rem .7rem;font-size:.9rem}
+.special-stamp.locked{opacity:.45;filter:grayscale(1)}
+.rank-list{line-height:1.6}
+.class-code{font-size:1.7rem;font-weight:800;letter-spacing:.08em;text-align:center;background:rgba(242,179,61,.16);border:2px dashed rgba(242,179,61,.7);border-radius:14px;padding:.7rem}
+.sponsor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem}
+.sponsor-slot{border:1px solid rgba(127,224,212,.4);border-radius:14px;padding:.9rem}
+.sponsor-slot .price{font-size:1.35rem;font-weight:800;color:#f2b33d}
+textarea{width:100%;box-sizing:border-box}
+@media (max-width:420px){.species-progress span{min-width:96px}.class-code{font-size:1.35rem}}

@@ -1,5 +1,5 @@
 "use strict";
-/* Viajeros con Pasaporte v1.2 — código original © 2026 Héctor Valencia.
+/* Viajeros con Pasaporte v1.3 — código original © 2026 Héctor Valencia.
    Rutas históricas generalizadas y con retraso protector. Sin ubicación en vivo,
    sin predicciones, sin llaves ni rastreo. Todo se calcula en el celular. */
 
@@ -9,7 +9,7 @@ const COLORS=["#ff6b5e","#f2b33d","#12a594","#7c5cff","#ff8fab","#2f9e44","#1971
 const TYPE_DEFS=[
  {key:"todos",emoji:"🌎",es:"Todos",en:"All"},
  {key:"ballenas",emoji:"🐋",es:"Ballenas",en:"Whales",match:/ballena|whale|cachalote|sperm|orca|jorobada|humpback|azul|blue whale|gris|gray whale|minke|rorcual/i},
- {key:"aves",emoji:"🕊️",es:"Aves",en:"Birds",match:/ave|bird|aguja|godwit|albatros|gaviota|gull|fragata|frigate|petrel|golondrina|tern|pel[ií]cano|pelican|garza|heron|pato|duck|ganso|goose|cisne|swan|[áa]guila|eagle|halc[oó]n|falcon|ping[uü]ino|penguin/i},
+ {key:"aves",emoji:"🕊️",es:"Aves",en:"Birds",match:/ave|bird|aguja|godwit|albatros|gaviota|gull|fragata|frigate|petrel|golondrina|tern|pel[ií]cano|pelican|playero|knot|calidris|grulla|crane|grus|garza|heron|pato|duck|ganso|goose|cisne|swan|[áa]guila|eagle|halc[oó]n|falcon|ping[uü]ino|penguin/i},
  {key:"tortugas",emoji:"🐢",es:"Tortugas",en:"Turtles",match:/tortuga|turtle|caguama|loggerhead|verde|green turtle|carey|hawksbill|la[uú]d|leatherback|golfina|olive ridley/i},
  {key:"tiburones",emoji:"🦈",es:"Tiburones",en:"Sharks",match:/tibur[oó]n|shark|blanco|great white|tigre|tiger shark|martillo|hammerhead|ballena tibur|whale shark/i},
 ];
@@ -72,7 +72,7 @@ function ensureGuest(){
  setActiveProfile(active);
 }
 
-/* ---------- Entrada v1.2: invitado / PIN / WhatsApp / Google / Facebook (perfiles locales) ---------- */
+/* ---------- Entrada v1.3: invitado / PIN / WhatsApp / Google / Facebook (perfiles locales) ---------- */
 const AUTH=(typeof window!=="undefined"&&window.VCP_AUTH)||{};
 const WEB_APP_URL="https://elthorvalencia-collab.github.io/viajeros-con-pasaporte-app/";
 const waMask=phone=>"•••"+String(phone||"").slice(-4);
@@ -219,7 +219,7 @@ function typeKey(tr){const hay=[tr.type,tr.speciesEs,tr.speciesSci].join(" ");
  // Prioridad: el tiburón ballena es tiburón, no ballena. Sin lista fija de especies.
  if(/tibur[oó]n|shark/i.test(hay))return "tiburones";
  if(/tortuga|turtle/i.test(hay))return "tortugas";
- if(/ave|bird|gaviota|gull|chotacabras|nightjar|aguja|godwit|albatros|fragata|frigate|petrel|golondrina|tern|pel[ií]cano|pelican|garza|heron|pato|duck|ganso|goose|cisne|swan|[áa]guila|eagle|halc[oó]n|falcon|ping[uü]ino|penguin/i.test(hay))return "aves";
+ if(/ave|bird|gaviota|gull|chotacabras|nightjar|aguja|godwit|albatros|fragata|frigate|petrel|golondrina|tern|pel[ií]cano|pelican|playero|knot|calidris|grulla|crane|grus|garza|heron|pato|duck|ganso|goose|cisne|swan|[áa]guila|eagle|halc[oó]n|falcon|ping[uü]ino|penguin/i.test(hay))return "aves";
  if(/ballena|whale|cachalote|sperm|orca|jorobada|humpback|rorcual|minke/i.test(hay))return "ballenas";
  for(const d of TYPE_DEFS.slice(1))if(d.match.test(hay))return d.key;return "otros";}
 function typeEmoji(key){return (TYPE_DEFS.find(d=>d.key===key)||{}).emoji||"🐾";}
@@ -301,7 +301,12 @@ function speciesImage(tr){
   [/aguja|godwit|limosa/,"aguja-cafe"],
   [/gaviota|gull|larus/,"gaviota-argentea"],
   [/chotacabras|nightjar|caprimulgus/,"chotacabras"],
-  [/[áa]guila pescadora|osprey|pandion/,"aguila-pescadora"],
+  [/[áa]guila|eagle|osprey|pandion|aquila/,"aguila-pescadora"],
+  [/charr[aá]n|tern|gelochelidon/,"fragata"],
+  [/jorobada|humpback|megaptera/,"ballena-jorobada"],
+  [/grulla|whooping crane|grus americana/,"grulla-trompetera"],
+  [/playero|red knot|calidris/,"playero-rojizo"],
+  [/pel[ií]cano blanco|white pelican|pelecanus erythrorhynchos/,"pelicano-blanco"],
   [/fragata|frigate|fregata/,"fragata"]];
  for(const[re,name]of map)if(re.test(hay))return name;
  return {ballenas:"ballena-aleta",aves:"fragata",tortugas:"tortuga-verde",tiburones:"tiburon"}[tr.typeKey]||"fragata";
@@ -996,7 +1001,7 @@ function renderProfile(){
   if(guest)setActiveProfile(guest);else ensureGuest();
   renderProfile();renderCards();toast("Perfil cerrado. Quedaste como invitado.");};
  $("#downloadData").onclick=()=>{
-  const payload={app:"Viajeros con Pasaporte v1.2",exportado:new Date().toISOString(),
+  const payload={app:"Viajeros con Pasaporte v1.3",exportado:new Date().toISOString(),
    perfil:{nombre:p.name,tipo:p.type,avatar:p.avatar,correo:p.email||"",whatsapp:p.type==="whatsapp"?waMask(p.phone||p.waLast4):""},datos:d};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
@@ -1175,13 +1180,13 @@ const LEGAL={
   <p><strong>Formas de entrar:</strong> invitado con nombre y avatar; usuario personal con PIN; WhatsApp con nombre y número guardado solo en este celular (en pantalla solo se ven los últimos 4 dígitos, sin verificación por SMS); y, cuando estén registrados, Google o Facebook, de los que solo se guarda el perfil local (nombre, correo y foto si los compartes), sin guardar tokens. Puedes descargar o borrar tus datos en «Mi pasaporte».</p>
   <p><strong>Privacidad de los animales:</strong> rutas históricas generalizadas a ~0.1° y con retraso protector. Nunca ubicación en vivo, nidos o playas exactas, ni predicciones.</p>
   <p><strong>Terceros:</strong> solo si activas el mapa real se piden mosaicos a OpenStreetMap. Sin publicidad ni rastreadores.</p>
-  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.2</p></div>`,
+  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.3</p></div>`,
  terminos:`<h1 class="page-title">Términos de uso</h1><div class="panel">
   <p>Viajeros con Pasaporte es un proyecto original de <strong>Héctor Valencia</strong> (© 2026, todos los derechos reservados): nombre, diseño, código y textos propios.</p>
   <p>Los datos de rutas pertenecen a sus estudios científicos y se usan según su licencia (CC0, CC BY u otra indicada en cada pasaporte), con crédito y DOI. Los apodos de los viajeros son de la app; la clave real es del estudio.</p>
   <p>Las formas de entrar crean perfiles locales en tu celular, sin servidor de la app y sin verificación por SMS del WhatsApp. Cuida tu PIN: si lo olvidas, ese perfil no se puede abrir.</p>
   <p>La app es educativa: las rutas son históricas y generalizadas; no sirven para localizar animales ni para navegación. Los precios de escuelas/patrocinadores son propuesta por confirmar, sin pagos dentro de la app.</p>
-  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.2</p></div>`,
+  <p class="muted small">© 2026 Héctor Valencia · Viajeros con Pasaporte v1.3</p></div>`,
 };
 function renderLegal(kind){$("#legalBody").innerHTML=LEGAL[kind]||LEGAL.privacidad;}
 function renderSettings(){
