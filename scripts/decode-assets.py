@@ -1,29 +1,26 @@
 #!/usr/bin/env python3
-"""Decodifica imágenes/APK guardados como texto base64 en el repo.
-
-El conector de subida solo acepta texto UTF-8; las ilustraciones originales,
-iconos, QR, cartel y el APK ya firmado con la llave fija de Héctor viajan
-como base64 y GitHub Actions los restaura antes de publicar Pages/Release.
-© 2026 Héctor Valencia.
-"""
-import base64
-import json
-import pathlib
-import sys
-
+"""Decodifica imágenes/APK guardados como texto base64 en el repo (en partes).
+© 2026 Héctor Valencia."""
+import base64, glob, json, pathlib, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 site = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / "_site"
 site.mkdir(parents=True, exist_ok=True)
-
-manifest = json.loads((root / "assets.b64.json").read_text(encoding="utf-8"))
+manifest = {}
+for f in sorted(glob.glob(str(root / "assets*.b64.json"))):
+    manifest.update(json.loads(pathlib.Path(f).read_text(encoding="utf-8")))
 for rel, encoded in manifest.items():
     target = site / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(base64.b64decode(encoded))
     print("asset", rel, target.stat().st_size)
-
-apk_b64 = root / "apk.b64"
-if apk_b64.exists():
+parts = sorted(glob.glob(str(root / "apk.part*.b64")))
+if parts:
+    encoded = "".join(pathlib.Path(p).read_text(encoding="utf-8") for p in parts)
+elif (root / "apk.b64").exists():
+    encoded = (root / "apk.b64").read_text(encoding="utf-8")
+else:
+    encoded = ""
+if encoded:
     apk = root / "viajeros-con-pasaporte.apk"
-    apk.write_bytes(base64.b64decode(apk_b64.read_text(encoding="utf-8")))
+    apk.write_bytes(base64.b64decode(encoded))
     print("apk", apk.stat().st_size)
