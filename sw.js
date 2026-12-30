@@ -1,11 +1,11 @@
-/* Viajeros con Pasaporte v1.5 — service worker offline básico © 2026 Héctor Valencia */
-const VERSION = "v1.5";
+/* Viajeros con Pasaporte v1.6 — service worker offline básico © 2026 Héctor Valencia */
+const VERSION = "v1.6";
 const CACHE = "viajeros-con-pasaporte-" + VERSION;
 const SHELL = [
-  ".", "index.html", "descarga.html", "css/styles.css", "js/hv-intro.js", "js/auth-config.js", "js/app.js", "js/v13.js", "js/gift.js", "data/travelers-data.js", "data/travelers.json", "manifest.webmanifest",
+  ".", "index.html", "descarga.html", "css/styles.css", "js/hv-intro.js", "js/auth-config.js", "js/app.js", "js/v13.js", "js/gift.js", "js/v16.js", "data/travelers-data.js", "data/travelers.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
   "privacidad.html", "terminos.html", "fuentes.html",
-  "img/portada-720.webp",
+  "img/portada-realista-720.webp", "img/bajo-el-mar-720.webp", "img/aves-golfo-720.webp", "img/tampico-atardecer-720.webp",
   "img/cachalote-400.webp", "img/ballena-aleta-400.webp", "img/ballena-azul-400.webp",
   "img/tiburon-ballena-400.webp", "img/tortuga-caguama-400.webp", "img/tortuga-verde-400.webp",
   "img/aguja-cafe-400.webp", "img/gaviota-argentea-400.webp", "img/chotacabras-400.webp",

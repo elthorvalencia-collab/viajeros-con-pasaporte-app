@@ -270,3 +270,64 @@ body.high-contrast .gift-status{background:#fff;border-color:#000}
 .gift-item.off{opacity:.6;filter:grayscale(.6)}
 .gift-code{font-family:ui-monospace,monospace;font-size:1.25rem;font-weight:900;letter-spacing:.08em;color:var(--navy2);word-break:break-all}
 @media(max-width:420px){.gift-code{font-size:1.08rem}.gift-item .btn{flex:1}}
+
+/* v1.6 REALISMO cinematográfico © 2026 Héctor Valencia */
+body{background:linear-gradient(180deg,#06283d 0,#0b4f6c 340px,#e8f6f7 720px,#fff8ec 1100px)}
+body.high-contrast{background:#fff}
+.hero{min-height:min(78vh,640px);display:flex;align-items:flex-end;border-radius:0 0 30px 30px}
+.hero-art{object-fit:cover;object-position:center 55%;transform:scale(1.08);will-change:transform;filter:saturate(1.12) contrast(1.05)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,26,40,.78),rgba(4,26,40,.34) 55%,rgba(4,26,40,.05)),linear-gradient(0deg,rgba(4,26,40,.72),transparent 55%)}
+.hero-text{padding:2.4rem 1.2rem 2rem}
+.hero-text h1{font-size:clamp(2.2rem,8vw,3.6rem);letter-spacing:-.01em}
+.card{border-radius:22px;transition:transform .35s ease,box-shadow .35s ease}
+.card-media{position:relative;overflow:hidden;line-height:0}
+.card-img{height:230px;filter:saturate(1.1) contrast(1.04);transition:transform .8s ease}
+body.cine-mode .card:hover .card-img{transform:scale(1.06)}
+body.cine-mode .card:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(6,40,61,.22)}
+.passport-img{height:min(52vh,440px);filter:saturate(1.1) contrast(1.04)}
+.day-img{height:230px;filter:saturate(1.1)}
+.album-img{height:130px;filter:saturate(1.08)}
+.challenge-img{height:270px;filter:saturate(1.1)}
+.map-wrap{border-radius:24px;box-shadow:0 18px 42px rgba(6,40,61,.28)}
+.sea-particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.sea-particles i{position:absolute;bottom:-20px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(127,224,212,.15));animation:rise linear infinite;opacity:.55}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-110vh)}}
+main{position:relative;z-index:2}
+.eyebrow-dark{color:var(--sea);font-weight:900;letter-spacing:.05em;text-transform:uppercase;font-size:.78rem;margin:0}
+.pres-panel{padding:1.1rem;border-radius:26px;background:linear-gradient(160deg,#fffdf7,#eaf7f5)}
+.pres-stage{position:relative;border-radius:22px;overflow:hidden;background:#06283d;aspect-ratio:16/10;box-shadow:0 20px 46px rgba(6,40,61,.35)}
+.pres-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.12) contrast(1.05)}
+.pres-stage img.kenburns{animation:kenburns 13s ease forwards}
+@keyframes kenburns{from{transform:scale(1.02) translateX(0)}to{transform:scale(1.16) translateX(-1.6%)}}
+.pres-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,20,32,.88),rgba(3,20,32,.12) 52%,transparent)}
+.pres-label{top:.6rem;bottom:auto}
+.pres-caption{position:absolute;left:0;right:0;bottom:0;color:#fff;padding:1rem 1.1rem 1.15rem;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.pres-caption strong{font-size:clamp(1.35rem,5vw,2rem);color:var(--gold2);display:block;line-height:1.12}
+.pres-caption p{margin:.35rem 0 0;font-size:clamp(1.02rem,4.2vw,1.3rem);line-height:1.42;font-weight:650}
+.pres-bigplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,255,255,.9);background:rgba(242,179,61,.94);color:#4a2f00;font-size:2rem;font-weight:900;box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.pres-progress{height:10px;background:#dce8ec;border-radius:99px;overflow:hidden;margin:.8rem 0}
+.pres-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));border-radius:99px;transition:width .25s linear}
+.pres-controls{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.pres-controls .btn{flex:1 1 auto}
+.pres-chapters{display:flex;gap:.45rem;overflow-x:auto;padding:.7rem 2px .3rem;scrollbar-width:thin}
+.pres-chip{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:.55rem .95rem;font-weight:800;min-height:48px;color:var(--navy2)}
+.pres-chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.audio-box{display:grid;gap:.65rem;margin-top:.9rem;background:#eef7f8;border:2px solid var(--line);border-radius:18px;padding:1rem}
+.audio-range{display:grid;gap:.3rem;font-weight:800;color:var(--navy2)}
+.audio-range input{width:100%;min-height:44px;accent-color:var(--sea)}
+body.fluid-mode .sea-particles{display:none}
+body.fluid-mode .pres-stage img.kenburns{animation:none}
+body.fluid-mode .hero-art{transform:none}
+body.fluid-mode *{transition:none!important}
+@media(max-width:560px){
+ .hero{min-height:72vh}.card-img{height:215px}.passport-img{height:285px}
+ .pres-stage{aspect-ratio:4/5}.pres-caption{padding:.9rem}
+ .pres-controls .btn{flex:1 1 44%}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .hero{min-height:92vh}.pres-stage{aspect-ratio:16/8}
+ .pres-caption p{font-size:1.05rem}.bottom-nav{padding:.25rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .pres-stage img.kenburns{animation:none}.sea-particles{display:none}
+}

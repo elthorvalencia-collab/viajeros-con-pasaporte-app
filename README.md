@@ -64,3 +64,6 @@ de actualización.
 - `scripts/build-apk.sh` recompila el APK localmente con aapt2/javac/d8 y la
   llave fija privada de Héctor (fuera del repo, rutas por variables KEYSTORE
   y KEY_PASS_FILE).
+
+
+v1.6 REALISMO (2026-12-30): ilustraciones realistas originales nuevas del Golfo/Tampico, presentación animada con narración es-MX del dispositivo y subtítulos, ambiente marino original generado en la app. © 2026 Héctor Valencia.

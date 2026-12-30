@@ -25,3 +25,6 @@ generalizadas con retraso protector.
 ## Formalización pendiente (cuando el autor lo decida)
 Registro de obra ante INDAUTOR, marca ante IMPI y publicación en tiendas con
 cuentas a nombre de Héctor Valencia.
+
+
+v1.6 REALISMO (2026-12-30): ilustraciones realistas originales nuevas del Golfo/Tampico, presentación animada con narración es-MX del dispositivo y subtítulos, ambiente marino original generado en la app. © 2026 Héctor Valencia.
