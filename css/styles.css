@@ -256,3 +256,17 @@ body.high-contrast .trust-seal{background:#fff;border-color:#000}
 .sponsor-slot .price{font-size:1.35rem;font-weight:800;color:#f2b33d}
 textarea{width:100%;box-sizing:border-box}
 @media (max-width:420px){.species-progress span{min-width:96px}.class-code{font-size:1.35rem}}
+
+/* v1.5 códigos de regalo 🎁 */
+.gift-status{border-radius:14px;padding:.75rem .95rem;margin:.6rem 0;background:#e6f7f2;border:2px solid var(--teal);font-weight:600}
+.gift-status.owner{background:#fff3d6;border-color:var(--gold)}
+.gift-status.expired{background:#fdecea;border-color:#e8a09a}
+.gift-status.none{background:#eef7f8;border-color:var(--line);font-weight:500}
+body.high-contrast .gift-status{background:#fff;border-color:#000}
+.gift-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.4rem .9rem}
+.gift-panel .btn-big,.gift-owner .btn-big{width:100%}
+.gift-list{display:grid;gap:.7rem}
+.gift-item{background:#fff;border:2px solid var(--line);border-radius:16px;padding:.9rem;display:grid;gap:.55rem}
+.gift-item.off{opacity:.6;filter:grayscale(.6)}
+.gift-code{font-family:ui-monospace,monospace;font-size:1.25rem;font-weight:900;letter-spacing:.08em;color:var(--navy2);word-break:break-all}
+@media(max-width:420px){.gift-code{font-size:1.08rem}.gift-item .btn{flex:1}}

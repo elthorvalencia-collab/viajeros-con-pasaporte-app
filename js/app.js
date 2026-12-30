@@ -1199,7 +1199,7 @@ function renderSettings(){
   ${row("🎓 Modo escuela","Texto gigante para proyector.","setSchool",s.school)}
   ${row("🔔 Sonido suave","Tonos cortos al ganar sellos. Nunca suena solo.","setSound",sound)}
   ${row("🌐 Idioma / Language","Interfaz en español o inglés. Las historias quedan en español.","setLang",state.lang==="en")}
-  <p class="muted small">Ajustes guardados en este celular. Versión 1.2 · © 2026 Héctor Valencia.</p>
+  <p class="muted small">Ajustes guardados en este celular. Versión 1.5 · © 2026 Héctor Valencia.</p>
   <div class="row wrap gap"><button class="btn btn-outline btn-sm" data-legal="privacidad">Privacidad</button>
   <button class="btn btn-outline btn-sm" data-legal="terminos">Términos</button>
   <button class="btn btn-outline btn-sm" data-go="sources">Fuentes</button></div></div>`;

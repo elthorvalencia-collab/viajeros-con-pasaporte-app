@@ -13,7 +13,7 @@ Servir la carpeta con cualquier servidor estático (o GitHub Pages) y abrir
 Si la carga falla, muestra error honesto con reintento.
 
 ## Funciones
-**v1.5:** intro oficial Héctor Valencia v22.4 (`js/hv-intro.js`): fluida en celular modesto (calidad adaptativa), audio limpio con entrada suave y vertical completa sin zoom exagerado; misma escena, un solo ovni y «Brisa del Golfo». Arregla trabas, audio raro y zoom vertical de la v22.3.
+**v1.5:** códigos de regalo 🎁 completos (panel 👑 dueño genera pase eligiendo plan Explorador Premium/Ficha patrocinada/Aula/Negocio del Golfo, duración 30 días/6 meses/1 año/sin vencimiento, usos y nota; código corto VCP-XXXX-XXXX-XXXX con checksum firmado validable sin internet, copiar/compartir por WhatsApp con mensaje listo, lista en ese celular y apagar localmente; pantalla «🎁 Tengo un código de regalo» en portada, Mi pasaporte y Escuelas/patrocinadores, plan activo y vencimiento por perfil, pase de dueño gratis visible; control anti-reuso entre celulares con servidor después, sin fingirlo) + intro oficial Héctor Valencia v22.4 (`js/hv-intro.js`): fluida en celular modesto (calidad adaptativa), audio limpio con entrada suave y vertical completa sin zoom exagerado; misma escena, un solo ovni y «Brisa del Golfo». Arregla trabas, audio raro y zoom vertical de la v22.3.
 
 **v1.4:** intro oficial Héctor Valencia v22.3 (`js/hv-intro.js`, © 2026 Héctor Valencia) al abrir: un solo ovni, música «Brisa del Golfo» que suena al primer toque, sin saludo, final suave, orientación automática vertical/horizontal, botón Saltar y sin bloquear la app (9.8 s; más corto al reabrir en la misma sesión).
 
